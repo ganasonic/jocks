@@ -40,6 +40,21 @@ return [
                 \App\User::ROLE_ADMIN,
             ],
         ],
+        'weekly_detail' => [
+            'name'      => '週間シフト詳細',
+            'sub_name'  => '',
+            'url'       => '/weekly-detail',
+            'icon'      => 'fas fa-calendar-week',
+            'class'     => 'border-orange-100 bg-orange-50 text-orange-500',
+            'desktop_only' => true,
+            'roles' => [
+                \App\User::ROLE_GENERAL,
+                \App\User::ROLE_COACH,
+                \App\User::ROLE_TRAINER,
+                \App\User::ROLE_NUTRITIONIST,
+                \App\User::ROLE_ADMIN,
+            ],
+        ],
         'menu03' => [
             'name'      => '食事確認',
             'sub_name'  => '従食寮食確認',

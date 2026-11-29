@@ -22,7 +22,7 @@
         @if(isset($menu))
             @foreach($menu as $d)
                 <!-- Bootstrapのグリッドシステムを利用 (PCで3カラム、タブレットで2カラム、スマホで1カラム) -->
-                <div class="col-12 col-sm-6 col-md-4">
+                <div class="col-12 col-sm-6 col-md-4{{ !empty($d['desktop_only']) ? ' d-none d-lg-block' : '' }}">
                     @if($d['sub_name'] == 'Logout' || $d['url'] == '/logout')
                         <!-- ログアウト -->
                         <a href="#" class="menu-card" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

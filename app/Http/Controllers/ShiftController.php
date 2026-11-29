@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Shift;
 use Auth;
+use Carbon\CarbonImmutable;
 
 class ShiftController extends Controller
 {
@@ -423,6 +424,39 @@ class ShiftController extends Controller
             'weekday',
             'names'
         ));
+    }
+
+    public function weeklyDetail(Request $request)
+    {
+        $validated = $request->validate(['date' => 'sometimes|required|date_format:Y-m-d']);
+        $start = isset($validated['date'])
+            ? CarbonImmutable::createFromFormat('!Y-m-d', $validated['date'], 'Asia/Tokyo')
+            : CarbonImmutable::today('Asia/Tokyo');
+        $startDate = $start->toDateString();
+
+        $shiftsByDate = Shift::whereBetween('shift_date', [$startDate, $start->addDays(6)->toDateString()])
+            ->join('users', 'shifts.user_id', '=', 'users.id')
+            ->with('user')
+            ->orderBy('users.member_type')
+            ->orderBy('users.id')
+            ->select('shifts.*')
+            ->get()
+            ->groupBy('shift_date');
+
+        $days = [];
+        for ($offset = 0; $offset < 7; $offset++) {
+            $date = $start->addDays($offset)->toDateString();
+            $shifts = $shiftsByDate->get($date, collect());
+            $days[$date] = [
+                'weekday' => $this->getWeek($date),
+                'shifts' => $shifts,
+                'names' => $this->getEachName($shifts),
+            ];
+        }
+
+        $showTransport = ($request->user()->property & 0x10) > 0;
+
+        return view('weekly-detail', compact('startDate', 'days', 'showTransport'));
     }
 
     //指定日詳細

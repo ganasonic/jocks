@@ -37,6 +37,7 @@ Route::middleware('auth'/*,'staff'*/)->group(function () {
     Route::get('/datechange/{date}', 'ShiftController@datechange')->name('datechange');
     //当日詳細
     Route::get('/detail', 'ShiftController@detail')->name('detail');
+    Route::get('/weekly-detail', 'ShiftController@weeklyDetail')->name('weekly-detail');
     //指定日詳細
     Route::get('/specified/{date}', 'ShiftController@specified')->name('specified');
     //食事集計
