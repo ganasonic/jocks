@@ -5,6 +5,7 @@
     <h1 class="mb-3">週間シフト詳細</h1>
 
     <form action="{{ route('weekly-detail') }}" method="GET" class="d-flex align-items-center gap-2 mb-3">
+        <input type="hidden" name="tab" id="weekly-active-tab" value="{{ $activeTab }}">
         <label for="weekly-start-date" class="form-label mb-0">開始日</label>
         <input type="date" id="weekly-start-date" name="date" class="form-control w-auto"
                value="{{ old('date', $startDate) }}" required>
@@ -33,17 +34,19 @@
 
     <ul class="nav nav-tabs mb-3" role="tablist" aria-label="週間シフトの表示方法">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="weekly-items-tab" data-bs-toggle="tab" data-bs-target="#weekly-items"
-                    type="button" role="tab" aria-controls="weekly-items" aria-selected="true">項目別表示</button>
+            <button class="nav-link{{ $activeTab === 'items' ? ' active' : '' }}" id="weekly-items-tab"
+                    data-bs-toggle="tab" data-bs-target="#weekly-items" data-weekly-tab="items"
+                    type="button" role="tab" aria-controls="weekly-items" aria-selected="{{ $activeTab === 'items' ? 'true' : 'false' }}">項目別表示</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="weekly-members-tab" data-bs-toggle="tab" data-bs-target="#weekly-members"
-                    type="button" role="tab" aria-controls="weekly-members" aria-selected="false">メンバー別表示</button>
+            <button class="nav-link{{ $activeTab === 'members' ? ' active' : '' }}" id="weekly-members-tab"
+                    data-bs-toggle="tab" data-bs-target="#weekly-members" data-weekly-tab="members"
+                    type="button" role="tab" aria-controls="weekly-members" aria-selected="{{ $activeTab === 'members' ? 'true' : 'false' }}">メンバー別表示</button>
         </li>
     </ul>
 
     <div class="tab-content">
-        <div class="tab-pane active form-switch ps-0" id="weekly-items" role="tabpanel" aria-labelledby="weekly-items-tab" tabindex="0">
+        <div class="tab-pane form-switch ps-0{{ $activeTab === 'items' ? ' active' : '' }}" id="weekly-items" role="tabpanel" aria-labelledby="weekly-items-tab" tabindex="0">
             <input class="form-check-input weekly-member-switch ms-0" type="checkbox" role="switch" id="weekly-show-names" checked>
             <label class="form-check-label mb-3" for="weekly-show-names">メンバー表示</label>
 
@@ -72,7 +75,7 @@
             @endforeach
         </div>
 
-        <div class="tab-pane" id="weekly-members" role="tabpanel" aria-labelledby="weekly-members-tab" tabindex="0">
+        <div class="tab-pane{{ $activeTab === 'members' ? ' active' : '' }}" id="weekly-members" role="tabpanel" aria-labelledby="weekly-members-tab" tabindex="0">
             <table class="table table-bordered align-middle weekly-member-table">
                 <thead class="table-light">
                     <tr>
@@ -133,4 +136,19 @@
 
     @include('weekly-detail-navigation', ['spacing' => 'mt-4'])
 </div>
+
+<script>
+    document.querySelectorAll('[data-weekly-tab]').forEach(function (tab) {
+        tab.addEventListener('shown.bs.tab', function () {
+            const activeTab = tab.dataset.weeklyTab;
+            document.getElementById('weekly-active-tab').value = activeTab;
+
+            document.querySelectorAll('[data-weekly-navigation] a').forEach(function (link) {
+                const url = new URL(link.href);
+                url.searchParams.set('tab', activeTab);
+                link.href = url.href;
+            });
+        });
+    });
+</script>
 @endsection

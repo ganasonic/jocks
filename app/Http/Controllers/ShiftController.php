@@ -468,8 +468,9 @@ class ShiftController extends Controller
 
         $previousWeek = $start->subWeek()->toDateString();
         $nextWeek = $start->addWeek()->toDateString();
+        $activeTab = $request->query('tab') === 'members' ? 'members' : 'items';
 
-        return view('weekly-detail', compact('startDate', 'days', 'showTransport', 'previousWeek', 'nextWeek'));
+        return view('weekly-detail', compact('startDate', 'days', 'showTransport', 'previousWeek', 'nextWeek', 'activeTab'));
     }
 
     //指定日詳細
