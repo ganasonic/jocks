@@ -29,6 +29,8 @@
         }
     @endphp
 
+    @include('weekly-detail-navigation', ['spacing' => 'mb-3'])
+
     <ul class="nav nav-tabs mb-3" role="tablist" aria-label="週間シフトの表示方法">
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="weekly-items-tab" data-bs-toggle="tab" data-bs-target="#weekly-items"
@@ -42,7 +44,7 @@
 
     <div class="tab-content">
         <div class="tab-pane active form-switch ps-0" id="weekly-items" role="tabpanel" aria-labelledby="weekly-items-tab" tabindex="0">
-            <input class="form-check-input weekly-member-switch" type="checkbox" role="switch" id="weekly-show-names" checked>
+            <input class="form-check-input weekly-member-switch ms-0" type="checkbox" role="switch" id="weekly-show-names" checked>
             <label class="form-check-label mb-3" for="weekly-show-names">メンバー表示</label>
 
             @foreach ($days as $date => $day)
@@ -128,5 +130,7 @@
             </table>
         </div>
     </div>
+
+    @include('weekly-detail-navigation', ['spacing' => 'mt-4'])
 </div>
 @endsection

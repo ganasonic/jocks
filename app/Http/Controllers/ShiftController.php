@@ -466,7 +466,10 @@ class ShiftController extends Controller
 
         $showTransport = ($request->user()->property & 0x10) > 0;
 
-        return view('weekly-detail', compact('startDate', 'days', 'showTransport'));
+        $previousWeek = $start->subWeek()->toDateString();
+        $nextWeek = $start->addWeek()->toDateString();
+
+        return view('weekly-detail', compact('startDate', 'days', 'showTransport', 'previousWeek', 'nextWeek'));
     }
 
     //指定日詳細
