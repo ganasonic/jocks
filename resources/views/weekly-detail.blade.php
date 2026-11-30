@@ -81,13 +81,25 @@
                 </thead>
                 @foreach ($days as $date => $day)
                     <tbody>
+                        <tr class="table-light">
+                            <th scope="rowgroup" rowspan="{{ max(1, $day['shifts']->count()) + 1 }}" class="align-top">
+                                <time datetime="{{ $date }}">{{ $date }} {{ $day['weekday'] }}</time>
+                            </th>
+                            <th scope="row">集計</th>
+                            <td>
+                                <div class="weekly-member-icons">
+                                    @foreach ($items as $key => [$label, $icon, $style])
+                                        <div class="detail-summary-card {{ $style }}">
+                                            <div class="detail-summary-icon"><i class="fas {{ $icon }}" aria-hidden="true"></i></div>
+                                            <div class="detail-summary-title">{{ $label }}</div>
+                                            <div class="detail-summary-count">{{ count($day['names'][$key]) }} <small>名</small></div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </td>
+                        </tr>
                         @forelse ($day['shifts'] as $shift)
                             <tr>
-                                @if ($loop->first)
-                                    <th scope="rowgroup" rowspan="{{ $day['shifts']->count() }}">
-                                        <time datetime="{{ $date }}">{{ $date }} {{ $day['weekday'] }}</time>
-                                    </th>
-                                @endif
                                 <th scope="row">{{ $shift->user->name }}</th>
                                 <td>
                                     <div class="weekly-member-icons">
@@ -108,7 +120,6 @@
                             </tr>
                         @empty
                             <tr>
-                                <th scope="row"><time datetime="{{ $date }}">{{ $date }} {{ $day['weekday'] }}</time></th>
                                 <td colspan="2" class="text-muted">シフト登録なし</td>
                             </tr>
                         @endforelse

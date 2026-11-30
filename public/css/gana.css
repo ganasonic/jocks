@@ -1257,8 +1257,11 @@ html, body {
     gap: 0.375rem;
 }
 
+.weekly-member-icons > * {
+    flex: 0 0 3.25rem;
+}
+
 .weekly-member-icons .detail-member-status {
-    width: 3.25rem;
     min-height: 2.75rem;
 }
 

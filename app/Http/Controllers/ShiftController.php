@@ -435,6 +435,16 @@ class ShiftController extends Controller
         $startDate = $start->toDateString();
 
         $shiftsByDate = Shift::whereBetween('shift_date', [$startDate, $start->addDays(6)->toDateString()])
+            ->where(function ($query) {
+                $query->where('shifts.breakfast', 1)
+                    ->orWhere('shifts.am_shift', 1)
+                    ->orWhere('shifts.lunch', 1)
+                    ->orWhere('shifts.pm_shift', 1)
+                    ->orWhere('shifts.dinner', 1)
+                    ->orWhere('shifts.stay', 1)
+                    ->orWhere('shifts.bus_outward', 1)
+                    ->orWhere('shifts.bus_return', 1);
+            })
             ->join('users', 'shifts.user_id', '=', 'users.id')
             ->with('user')
             ->orderBy('users.member_type')
