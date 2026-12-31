@@ -7,7 +7,7 @@
                 <div class="card-header bg-white">
                     <strong>
                         <i class="fas fa-user-cog me-2"></i>
-                        ユーザー権限編集
+                        ユーザー編集
                     </strong>
                 </div>
 
@@ -15,13 +15,8 @@
 
                     {{-- ユーザー情報 --}}
                     <div class="mb-4">
-                        <div class="fs-5 fw-bold">
-                            {{ $user->name }}
-                        </div>
                         <div class="text-muted">
                             ID: {{ $user->id }}
-                            /
-                            {{ $user->email }}
                         </div>
                     </div>
 
@@ -41,6 +36,41 @@
                     >
                         @csrf
                         @method('PATCH')
+
+                        <div class="mb-4">
+                            <label for="name" class="form-label fw-bold">アカウント名</label>
+                            <input id="name" name="name" type="text"
+                                   value="{{ old('name', $user->name) }}"
+                                   class="form-control @error('name') is-invalid @enderror"
+                                   maxlength="255" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="email" class="form-label fw-bold">メールアドレス</label>
+                            <input id="email" name="email" type="email"
+                                   value="{{ old('email', $user->email) }}"
+                                   class="form-control @error('email') is-invalid @enderror"
+                                   aria-describedby="email-help" maxlength="255" required>
+                            <div id="email-help" class="form-text">
+                                ログインに使用するアドレスです。変更後は新しいアドレスでログインします。
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label fw-bold">新しいパスワード</label>
+                            <input id="password" name="password" type="password" autocomplete="new-password"
+                                   class="form-control @error('password') is-invalid @enderror"
+                                   aria-describedby="password-help" minlength="8">
+                            <div id="password-help" class="form-text">
+                                変更する場合は8文字以上で入力してください。
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password_confirmation" class="form-label fw-bold">新しいパスワード（確認）</label>
+                            <input id="password_confirmation" name="password_confirmation" type="password"
+                                   class="form-control" autocomplete="new-password" minlength="8">
+                        </div>
 
                         {{-- =====================================
                              role
@@ -82,10 +112,10 @@
                                 name="member_type"
                                 id="member_type"
                                 class="form-select"
-                                required
+                                {{ $user->member_type !== null ? 'required' : '' }}
                             >
                                 <option value="">
-                                    選択してください
+                                    {{ $user->member_type === null ? '未設定' : '選択してください' }}
                                 </option>
                                 @foreach($memberTypes as $value => $label)
                                     <option

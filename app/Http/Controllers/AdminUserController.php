@@ -58,11 +58,7 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'account' => ['required', 'string', 'max:64', 'regex:/\A[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*\z/i'],
-            'password' => ['required', 'string', 'min:8', 'confirmed', function ($attribute, $value, $fail) {
-                if (is_string($value) && strlen($value) > 72) {
-                    $fail('パスワードは72バイト以内で入力してください。');
-                }
-            }],
+            'password' => array_merge(['required'], $this->passwordRules()),
             'role' => ['required', 'integer', Rule::in(array_keys(User::roles()))],
             'member_type' => ['required', 'integer', Rule::in(array_keys(User::memberTypes()))],
         ], [
@@ -96,7 +92,7 @@ class AdminUserController extends Controller
     }
 
     /**
-     * 権限編集画面
+     * ユーザー編集画面
      */
     public function edit(User $user)
     {
@@ -113,13 +109,27 @@ class AdminUserController extends Controller
     }
 
     /**
-     * 権限更新
+     * ユーザー情報更新
      */
     public function update(Request $request, User $user)
     {
         $this->checkAdmin();
 
         $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'email' => [
+                'sometimes',
+                'bail',
+                'required',
+                'string',
+                'max:255',
+                'email',
+                Rule::unique('users', 'email')->ignore($user),
+            ],
+            'password' => array_merge([
+                'nullable',
+                Rule::requiredIf($request->input('password') !== null || $request->filled('password_confirmation')),
+            ], $this->passwordRules()),
             'role' => [
                 'required',
                 'integer',
@@ -127,19 +137,47 @@ class AdminUserController extends Controller
             ],
 
             'member_type' => [
-                'required',
+                'present',
+                Rule::requiredIf($user->member_type !== null),
+                'nullable',
                 'integer',
                 Rule::in(array_keys(User::memberTypes())),
             ],
+        ], [
+            'email.unique' => 'このメールアドレスは既に使われています。',
+        ], [
+            'name' => 'アカウント名',
+            'email' => 'メールアドレス',
+            'password' => '新しいパスワード',
+            'role' => 'アプリ権限',
+            'member_type' => 'メンバー区分',
         ]);
 
-        $user->update([
-            'role'        => $validated['role'],
-            'member_type' => $validated['member_type'],
-        ]);
+        $password = $validated['password'] ?? null;
+        unset($validated['password']);
+        $user->fill($validated);
+        if ($password !== null) {
+            $user->password = Hash::make($password);
+        }
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+        $user->save();
 
         return redirect()
             ->route('admin.users.index')
-            ->with('status', $user->name . ' の権限情報を更新しました。');
+            ->with('status', $user->name . ' のユーザー情報を更新しました。');
+    }
+
+    private function passwordRules(): array
+    {
+        return ['bail', 'string', 'min:8', 'confirmed', function ($attribute, $value, $fail) {
+            if (strlen($value) > 72) {
+                $fail('パスワードは72バイト以内で入力してください。');
+            }
+            if (strpos($value, "\0") !== false) {
+                $fail('パスワードに使用できない文字が含まれています。');
+            }
+        }];
     }
 }
