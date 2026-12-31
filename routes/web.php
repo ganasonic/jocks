@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 
 //Auth::routes();
 Auth::routes([
+    'register' => false,
     'reset' => false,
 ]);
 
@@ -158,6 +159,12 @@ Route::middleware('auth'/*,'staff'*/)->group(function () {
         ->group(function () {
             Route::get('/', 'AdminUserController@index')
                 ->name('index');
+
+            Route::get('/create', 'AdminUserController@create')
+                ->name('create');
+
+            Route::post('/', 'AdminUserController@store')
+                ->name('store');
 
             Route::get('/{user}/edit', 'AdminUserController@edit')
                 ->name('edit');

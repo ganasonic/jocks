@@ -6,6 +6,10 @@
             <i class="fas fa-users-cog me-2"></i>
             ユーザー管理
         </h1>
+        <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
+            <i class="fas fa-user-plus me-1" aria-hidden="true"></i>
+            新規ユーザー登録
+        </a>
     </div>
 
     @if(session('status'))
