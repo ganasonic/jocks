@@ -35,7 +35,7 @@ class AdminUserController extends Controller
     {
         $this->checkAdmin();
 
-        $users = User::orderBy('id', 'asc')->get();
+        $users = User::orderByMemberType()->orderBy('users.id')->get();
 
         return view('admin.users.index', compact('users'));
     }
@@ -167,6 +167,18 @@ class AdminUserController extends Controller
         return redirect()
             ->route('admin.users.index')
             ->with('status', $user->name . ' のユーザー情報を更新しました。');
+    }
+
+    public function destroy(User $user)
+    {
+        $this->checkAdmin();
+        abort_if($user->is(Auth::user()), 403, 'ログイン中のアカウントは削除できません。');
+
+        $user->delete();
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('status', $user->name . ' のアカウントを削除しました。');
     }
 
     private function passwordRules(): array

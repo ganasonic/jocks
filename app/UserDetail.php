@@ -20,6 +20,6 @@ class UserDetail extends Model
     // Userモデルとのリレーション（逆方向：詳細は1つのユーザーに属する）
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 }

@@ -389,6 +389,7 @@ class ShiftController extends Controller
             ->join('users', 'shifts.user_id', '=', 'users.id')
             ->with('user')
             ->orderByMemberType()
+            ->orderBy('shifts.user_id')
             ->select('shifts.*')
             ->get();
 
@@ -446,6 +447,7 @@ class ShiftController extends Controller
             ->join('users', 'shifts.user_id', '=', 'users.id')
             ->with('user')
             ->orderByMemberType()
+            ->orderBy('shifts.user_id')
             ->select('shifts.*')
             ->get()
             ->groupBy('shift_date');
@@ -483,6 +485,7 @@ class ShiftController extends Controller
             ->leftJoin('users', 'shifts.user_id', '=', 'users.id')
             ->with('user')
             ->orderByMemberType()
+            ->orderBy('shifts.user_id')
             ->select('shifts.*')
             ->get();
         //dd($shifts);

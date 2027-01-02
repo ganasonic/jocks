@@ -171,6 +171,9 @@ Route::middleware('auth'/*,'staff'*/)->group(function () {
 
             Route::patch('/{user}', 'AdminUserController@update')
                 ->name('update');
+
+            Route::delete('/{user}', 'AdminUserController@destroy')
+                ->name('destroy');
         });
 
 });

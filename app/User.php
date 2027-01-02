@@ -2,13 +2,15 @@
 
 namespace App;
 
+use App\Concerns\OrdersByMemberType;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use Notifiable;
+    use Notifiable, OrdersByMemberType, SoftDeletes;
 
     // =========================================
     // アプリ内権限
@@ -71,11 +73,12 @@ class User extends Authenticatable
     {
         parent::boot();
 
-        // ユーザー削除時に紐づく体調データを自動で削除する
+        // 関連データの削除は物理削除時に行う。
         static::deleting(function ($user) {
-            // ユーザー削除時に連動して削除を実行
-            $user->userDetail()->delete();
-            $user->dailyConditions()->delete();
+            if ($user->isForceDeleting()) {
+                $user->userDetail()->delete();
+                $user->dailyConditions()->delete();
+            }
         });
     }
 

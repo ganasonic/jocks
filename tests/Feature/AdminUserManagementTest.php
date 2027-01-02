@@ -18,9 +18,74 @@ class AdminUserManagementTest extends TestCase
         require_once database_path('migrations/2014_10_12_000000_create_users_table.php');
         require_once database_path('migrations/2026_07_26_005825_add_role_to_users_table.php');
         require_once database_path('migrations/2026_08_16_024506_add_member_type_to_users_table.php');
+        require_once database_path('migrations/2026_12_31_000001_add_deleted_at_to_users_table.php');
         (new \CreateUsersTable)->up();
         (new \AddRoleToUsersTable)->up();
         (new \AddMemberTypeToUsersTable)->up();
+        (new \AddDeletedAtToUsersTable)->up();
+    }
+
+    public function testUserManagementListsMembersByTypeThenId()
+    {
+        $types = [
+            'guardian' => User::MEMBER_GUARDIAN,
+            'guest' => User::MEMBER_GUEST,
+            'staff-z' => User::MEMBER_STAFF,
+            'player' => User::MEMBER_PLAYER,
+            'unassigned' => null,
+            'staff-a' => User::MEMBER_STAFF,
+            'temporary' => User::MEMBER_TEMP,
+        ];
+        $ids = [];
+        foreach ($types as $name => $type) {
+            $user = $this->createExistingUser($name . '@jocks.jp');
+            $user->update(['member_type' => $type]);
+            $ids[$name] = $user->id;
+        }
+
+        $this->actingAs(new User(['role' => User::ROLE_ADMIN]));
+        $response = $this->get(route('admin.users.index'))->assertOk();
+        $this->assertSame([
+            $ids['staff-z'], $ids['staff-a'], $ids['temporary'], $ids['player'],
+            $ids['guardian'], $ids['guest'], $ids['unassigned'],
+        ], $response->viewData('users')->modelKeys());
+    }
+
+    public function testAdministratorCanSoftDeleteAnotherAccount()
+    {
+        require_once database_path('migrations/2026_07_09_123753_create_user_details_table.php');
+        (new \CreateUserDetailsTable)->up();
+
+        $admin = $this->createExistingUser('admin@jocks.jp');
+        $admin->update(['role' => User::ROLE_ADMIN]);
+        $user = $this->createExistingUser();
+        $user->userDetail()->create(['affiliation' => 'Jocks']);
+        $url = route('admin.users.destroy', $user);
+
+        $this->delete($url)->assertRedirect(route('login'));
+        $this->actingAs($user)->delete($url)->assertForbidden();
+        $this->assertNull($user->fresh()->deleted_at);
+
+        $this->actingAs($admin)->delete(route('admin.users.destroy', $admin))->assertForbidden();
+        $this->get(route('admin.users.index'))->assertOk()->assertSee($url);
+        $this->delete($url)->assertRedirect(route('admin.users.index'));
+        $this->assertNotNull(User::onlyTrashed()->findOrFail($user->id)->deleted_at);
+        $this->assertDatabaseHas('user_details', ['user_id' => $user->id, 'affiliation' => 'Jocks']);
+        $this->get(route('admin.users.index'))->assertOk()->assertDontSee($url);
+        $this->get(route('admin.users.edit', $user))->assertNotFound();
+        $this->delete($url)->assertNotFound();
+
+        $this->from(route('admin.users.create'))
+            ->post(route('admin.users.store'), $this->registrationDetails(['account' => 'player']))
+            ->assertRedirect(route('admin.users.create'))
+            ->assertSessionHasErrors('account');
+
+        auth()->logout();
+        $this->from(route('login'))->post('/login', [
+            'email' => $user->email,
+            'password' => 'test-password',
+        ])->assertRedirect(route('login'))->assertSessionHasErrors('email');
+        $this->assertGuest();
     }
 
     public function testRegistrationIsAvailableOnlyToAdministrators()

@@ -17,9 +17,11 @@ class ShiftDetailMemberOrderTest extends TestCase
         require_once database_path('migrations/2014_10_12_000000_create_users_table.php');
         require_once database_path('migrations/2026_08_16_024506_add_member_type_to_users_table.php');
         require_once database_path('migrations/2024_12_20_005434_create_shifts_table.php');
+        require_once database_path('migrations/2026_12_31_000001_add_deleted_at_to_users_table.php');
         (new \CreateUsersTable)->up();
         (new \AddMemberTypeToUsersTable)->up();
         (new \CreateShiftsTable)->up();
+        (new \AddDeletedAtToUsersTable)->up();
 
         $today = CarbonImmutable::today('Asia/Tokyo');
         $members = [
@@ -42,6 +44,9 @@ class ShiftDetailMemberOrderTest extends TestCase
             ]);
             $this->addShift($member, $today, true);
             $this->addShift($member, $today->addDay(), false);
+            if ($type === User::MEMBER_GUARDIAN) {
+                $member->delete();
+            }
         }
 
         $this->actingAs(new User(['name' => 'viewer']));

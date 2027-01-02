@@ -43,7 +43,7 @@ class DailyCondition extends Model
     // Userモデルとのリレーション（逆方向：体調データは1つのユーザーに属する）
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     /**
@@ -51,6 +51,6 @@ class DailyCondition extends Model
      */
     public function feedbackUser()
     {
-        return $this->belongsTo(User::class, 'feedback_by');
+        return $this->belongsTo(User::class, 'feedback_by')->withTrashed();
     }
 }

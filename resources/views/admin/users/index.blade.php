@@ -73,6 +73,16 @@
                                         <i class="fas fa-pen"></i>
                                         編集
                                     </a>
+                                    @if(!$user->is(auth()->user()))
+                                        <form action="{{ route('admin.users.destroy', $user) }}" method="POST"
+                                              class="d-inline-block"
+                                              onsubmit="return confirm(this.dataset.confirmMessage)"
+                                              data-confirm-message="「{{ $user->name }}」のアカウントを削除しますか？">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

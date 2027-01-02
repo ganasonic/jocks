@@ -24,6 +24,8 @@ class PracticeVideoTest extends TestCase
         $this->assertSame(':memory:', config('database.connections.sqlite.database'));
         require_once database_path('migrations/2014_10_12_000000_create_users_table.php');
         (new \CreateUsersTable)->up();
+        require_once database_path('migrations/2026_12_31_000001_add_deleted_at_to_users_table.php');
+        (new \AddDeletedAtToUsersTable)->up();
         Schema::table('users', function (Blueprint $table) { $table->integer('role')->default(1); });
         require_once database_path('migrations/2026_07_20_032725_create_practices_table.php');
         (new \CreatePracticesTable)->up();
