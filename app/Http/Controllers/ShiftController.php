@@ -385,12 +385,10 @@ class ShiftController extends Controller
         $shift_date = $today;
 
         // 既存のシフトを取得
-        //$shifts = Shift::where('shift_date', $today)->with('user')->orderBy('user_id', 'asc')->get();
         $shifts = Shift::where('shift_date', $today)
             ->join('users', 'shifts.user_id', '=', 'users.id')
             ->with('user')
-            ->orderBy('users.member_type', 'asc')
-            ->orderBy('users.id', 'asc')
+            ->orderByMemberType()
             ->select('shifts.*')
             ->get();
 
@@ -447,8 +445,7 @@ class ShiftController extends Controller
             })
             ->join('users', 'shifts.user_id', '=', 'users.id')
             ->with('user')
-            ->orderBy('users.member_type')
-            ->orderBy('users.id')
+            ->orderByMemberType()
             ->select('shifts.*')
             ->get()
             ->groupBy('shift_date');
@@ -483,8 +480,10 @@ class ShiftController extends Controller
 
         // 既存のシフトを取得
         $shifts = Shift::where('shift_date', $shift_date)
+            ->leftJoin('users', 'shifts.user_id', '=', 'users.id')
             ->with('user')
-            ->orderBy('user_id', 'asc')
+            ->orderByMemberType()
+            ->select('shifts.*')
             ->get();
         //dd($shifts);
         if(!$shifts){
